@@ -1,0 +1,101 @@
+{
+  "paths": {
+    "raw_videos_dir": "data/raw_videos",
+    "frames_dir": "data/frames",
+    "frame_manifest": "data/processed/frame_index.csv",
+    "mtcnn_faces_dir": "data/mtcnn_faces",
+    "detections_csv": "data/processed/mtcnn_detections.csv",
+    "annotations_csv": "data/annotations/window_labels.csv",
+    "expression_frame_features": "data/features/expression_frame_features.parquet",
+    "expression_window_features": "data/features/expression_window_features.parquet",
+    "window_feature_audit_csv": "data/processed/window_feature_audit.csv",
+    "video_splits_json": "data/splits/video_splits.json",
+    "phase1_results_dir": "output/phase1",
+    "phase1_model_path": "output/phase1/svm_pipeline.joblib",
+    "phase1_metrics_path": "output/phase1/metrics.json",
+    "phase2_detections_csv": "data/processed/mtcnn_detections_keep.csv",
+    "phase2_annotations_csv": "data/annotations/p1_clip_labels.csv",
+    "phase2_expression_features": "data/features/expression_frame_features_keep.parquet",
+    "phase2_video_splits_json": "data/splits/video_splits_p1.json",
+    "dlib_predictor_path": "assets/dlib/shape_predictor_68_face_landmarks.dat",
+    "phase2_dlib_report_path": "output/phase2/dlib_gate_report.json",
+    "dlib_landmarks_path": "data/features/dlib_landmarks_p1.parquet",
+    "dlib_landmark_audit_csv": "data/processed/dlib_landmark_audit_p1.csv",
+    "head_pose_features_path": "data/features/head_pose_frame_features_p1.parquet",
+    "eye_motion_features_path": "data/features/eye_motion_frame_features_p1.parquet",
+    "multimodal_window_features_path": "data/features/multimodal_window_features_p1.parquet",
+    "multimodal_window_audit_csv": "data/processed/multimodal_window_audit_p1.csv",
+    "phase2_concat_results_dir": "output/phase2_concat",
+    "phase2_concat_model_path": "output/phase2_concat/best_concat_model.joblib",
+    "phase2_concat_metrics_path": "output/phase2_concat/metrics.json",
+    "phase2_attention_results_dir": "output/phase2_attention",
+    "phase2_attention_bundle_path": "output/phase2_attention/attention_gate.pt",
+    "phase2_attention_metrics_path": "output/phase2_attention/metrics.json"
+  },
+  "preprocess": {
+    "target_fps": 10.0,
+    "blur_kernel": 3,
+    "allowed_extensions": [
+      ".mp4",
+      ".mov",
+      ".avi",
+      ".mkv"
+    ]
+  },
+  "mtcnn": {
+    "image_size": 224,
+    "min_face_size": 40,
+    "min_bbox_size": 40,
+    "keep_all": true,
+    "score_threshold": 0.9,
+    "selection": "all",
+    "max_faces_per_frame": 0,
+    "track_faces": true,
+    "track_max_distance": 180.0,
+    "track_max_frame_gap": 8,
+    "device": "cuda"
+  },
+  "expression": {
+    "backbone": "resnet18",
+    "weights": "imagenet",
+    "batch_size": 32,
+    "num_workers": 0,
+    "device": "cuda"
+  },
+  "eye_motion": {
+    "ear_threshold": 0.21,
+    "min_closed_frames": 2
+  },
+  "windowing": {
+    "window_seconds": 3.0,
+    "stride_seconds": 1.0,
+    "min_frames_per_window": 5
+  },
+  "splits": {
+    "train_ratio": 0.6,
+    "val_ratio": 0.2,
+    "test_ratio": 0.2,
+    "seed": 42
+  },
+  "svm": {
+    "c_values": [
+      0.1,
+      1.0,
+      10.0
+    ],
+    "kernel": "linear",
+    "probability": true,
+    "class_weight": "balanced"
+  },
+  "phase2_models": {
+    "rf_n_estimators": 300,
+    "rf_max_depth": null,
+    "mlp_hidden_sizes": [
+      128,
+      64
+    ],
+    "mlp_max_iter": 400,
+    "attention_epochs": 200,
+    "attention_lr": 0.01
+  }
+}
